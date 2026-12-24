@@ -42,7 +42,7 @@ print("Обычный LQR")
 print("J по определению (условию задачи):", J_1.item())
 print("J через x_0 и P_0:", J_2.item())
 print("Совпадение J при подсчёте двумя способами (по определению и через P_0 и x_0):", np.allclose(J_1, J_2))
-print("Max |MV| за весь опыт (max по n):", delta_MV_max)
+print("Max |ΔMV| за весь опыт (max по n):", delta_MV_max)
 
 fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(8, 6), sharex=True)
 
@@ -109,7 +109,7 @@ for i in range(N):
     J_1 += x[i].T @ Q @ x[i] + MV[i] * R * MV[i]
 print("\nLQR c ограничением на выходе")
 print("J по определению (условию задачи):", J_1.item())
-print("Max |MV| за весь опыт (max по n):", delta_MV_max)
+print("Max |ΔMV| за весь опыт (max по n):", delta_MV_max)
 
 ax1.plot(x[:, 0, 0], label="LQR с ограничением на выходе", lw=2, color="green")
 ax1.legend()
@@ -150,13 +150,16 @@ for i in range(N-1, -1, -1):
 
 x = np.empty((N+1, len(x_0), len(x_0[0])))
 x_new = np.empty((N+1, len(x_0_new), len(x_0_new[0])))
-MV = np.empty(N)
+MV = np.zeros(N)
 x[0] = x_0
 x_new[0] = x_0_new
 delta_MV = np.empty(N)
 for i in range(N):
-    delta_MV[i] = - K[i] @ x_new[i]
-    MV[i] += delta_MV[i]
+    delta_MV[i] = (- K[i] @ x_new[i]).item()
+    if i == 0:
+        MV[i] = delta_MV[i]
+    else:
+        MV[i] = MV[i-1] + delta_MV[i]
     x[i+1] = A @ x[i] + B * MV[i]
     x_new[i+1] = A_new @ x_new[i] + B_new * delta_MV[i]
 delta_MV_max = abs(delta_MV).max()
@@ -167,7 +170,7 @@ for i in range(N):
 J = J_w - W * sum((delta_MV ** 2))
 print("\nLQR cо штрафом на изменение управления")
 print("J по определению (условию задачи):", J.item())
-print("Max |MV| за весь опыт (max по n):", delta_MV_max)
+print("Max |ΔMV| за весь опыт (max по n):", delta_MV_max)
 print("W = ", W)
 print("J_w = ", J_w.item())
 
