@@ -10,16 +10,16 @@ S = Q
 R = 1
 
 P = S
-K = np.empty((N, 1, 2))
+K = np.empty((N,  len(B[0]), len(A)))
 for i in range(N-1, -1, -1):
     c = B.T @ P @ A
     F = R + B.T @ P @ B
     K[i] = np.linalg.solve(F, c)
+    P = Q + A.T @ P @ A - A.T @ P @ B @ K[i]
     if i == 0:
         P_0 = P
-    P = Q + A.T @ P @ A - A.T @ P @ B @ K[i]
 
-x = np.empty((N+1, 2, 1))
+x = np.empty((N+1,  len(x_0), len(x_0[0])))
 MV = np.empty(N)
 x[0] = x_0
 for i in range(N):
